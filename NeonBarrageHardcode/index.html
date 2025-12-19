@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- IMPORTANT: use local paths (same folder as index.html) -->
+  <link rel="stylesheet" href="css/style.css" />
+
+  <title>Mortar Wars</title>
+</head>
+
+<body>
+  <div id="game-container">
+
+    <!-- TITLE / MODE SELECT OVERLAY -->
+    <div id="menu-overlay" class="menu-overlay">
+      <div class="menu-inner">
+        <div class="menu-title">MORTAR<br/>WARS</div>
+        <div class="menu-sub">ARTILLERY COMBAT SIMULATOR</div>
+
+        <div class="menu-cards">
+          <button id="btn-1p" class="menu-card pink" type="button">
+            <div class="menu-card-big">1 PLAYER</div>
+            <div class="menu-card-small">VS COMPUTER</div>
+          </button>
+
+          <button id="btn-2p" class="menu-card cyan" type="button">
+            <div class="menu-card-big">2 PLAYERS</div>
+            <div class="menu-card-small">LOCAL BATTLE</div>
+          </button>
+        </div>
+
+        <div class="menu-howto" style="margin-top:22px;">
+          <div class="menu-howto-title" style="font-size:12px;letter-spacing:3px;opacity:.9;margin-bottom:6px;">
+            HOW TO PLAY
+          </div>
+          <div class="menu-howto-body" style="font-size:13px;line-height:1.45;opacity:.9;">
+            Adjust angle & power to aim your mortar.<br/>
+            Space / Fire shoots for the current player.<br/>
+            In 2P: Player 2 uses A/D (angle), W/S (power), Enter (fire).
+          </div>
+        </div>
+
+        <div class="menu-hint" style="margin-top:18px;font-size:11px;letter-spacing:3px;opacity:.65;">
+          CHOOSE A MODE TO START
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME OVER OVERLAY -->
+    <div id="game-over-overlay" class="menu-overlay" style="display:none;">
+      <div class="menu-inner">
+        <div id="game-over-title" class="menu-title" style="font-size:54px;">GAME OVER</div>
+        <div style="margin-top:18px;opacity:.8;letter-spacing:2px;">PLAY AGAIN?</div>
+
+        <div style="margin-top:22px;display:flex;justify-content:center;">
+          <button id="btn-play-again" class="menu-card cyan" type="button">
+            <div class="menu-card-big">PLAY AGAIN</div>
+            <div class="menu-card-small">RESTART MATCH</div>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOP HUD -->
+    <div id="top-hud">
+      <div class="player-panel cyan">
+        <div id="p1-name">PLAYER 1</div>
+        <div class="health-bar"><div id="p1-health"></div></div>
+      </div>
+
+      <div class="center-panel">
+        <div id="round-label">ROUND 1</div>
+        <div id="turn-label">P1 TURN</div>
+      </div>
+
+      <div class="player-panel pink">
+        <div id="p2-name">CPU</div>
+        <div class="health-bar"><div id="p2-health"></div></div>
+      </div>
+    </div>
+
+    <!-- GAME CANVAS -->
+    <canvas id="game"></canvas>
+
+    <!-- BOTTOM HUD WRAPPER (important for your CSS layout) -->
+    <div id="bottom-hud-wrapper">
+      <div id="bottom-hud">
+
+        <!-- AIM / FIRE PANEL -->
+        <div class="panel fire-panel">
+          <h3>AIMING CONTROLS</h3>
+
+          <label>ANGLE <span id="angle-value">45°</span></label>
+          <input type="range" min="0" max="90" value="45" id="angle-slider">
+
+          <label>POWER <span id="power-value">50%</span></label>
+          <input type="range" min="0" max="100" value="50" id="power-slider">
+
+          <button id="fire-btn" type="button">FIRE!</button>
+        </div>
+
+        <!-- ARSENAL PANEL -->
+        <div class="panel arsenal-panel">
+          <h3>ARSENAL</h3>
+
+          <div class="arsenal-grid">
+            <button class="weapon active" type="button">
+              <img class="weapon-icon" alt="" />
+              <div class="weapon-label">HE Shell</div>
+              <div class="weapon-stats"><span>DMG: 25</span><span>RAD: 36m</span></div>
+            </button>
+
+            <button class="weapon" type="button">
+              <img class="weapon-icon" alt="" />
+              <div class="weapon-label">Cluster Bomb</div>
+              <div class="weapon-stats"><span>DMG: 5x8</span><span>RAD: 18m</span></div>
+            </button>
+
+            <button class="weapon" type="button">
+              <img class="weapon-icon" alt="" />
+              <div class="weapon-label">Airstrike</div>
+              <div class="weapon-stats"><span>DMG: 5x14</span><span>RAD: 140m</span></div>
+            </button>
+
+            <button class="weapon" type="button">
+              <img class="weapon-icon" alt="" />
+              <div class="weapon-label">Napalm</div>
+              <div class="weapon-stats"><span>DMG: 36/s</span><span>RAD: 60m</span></div>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- IMPORTANT: use local path (same folder as index.html) -->
+  <script src="js/game.js"></script>
+</body>
+</html>

@@ -1,0 +1,418 @@
+/* =========================================================
+   GLOBAL
+========================================================= */
+:root{
+  --bg: #0b0014;
+
+  --cyan: #00f6ff;
+  --pink: #ff00ff;
+
+  --panel-bg: rgba(10,10,20,0.70);
+  --panel-border: rgba(255,255,255,0.10);
+
+  --soft-border: rgba(255,255,255,0.12);
+  --soft-fill: rgba(255,255,255,0.08);
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  font-family: monospace;
+  color: white;
+  /* overflow: hidden; */ /* This was hiding content on smaller screens */
+}
+
+#game-container {
+  height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  position: relative;
+}
+
+/* =========================================================
+   CANVAS
+========================================================= */
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0; /* Allow canvas to shrink in grid */
+}
+
+/* =========================================================
+   TOP HUD
+========================================================= */
+#top-hud {
+  margin: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none; /* HUD is display-only */
+}
+
+.player-panel {
+  width: 180px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(10,10,20,0.60);
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 0 20px rgba(0,0,0,0.4);
+}
+
+.health-bar {
+  margin-top: 6px;
+  background: var(--soft-fill);
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.health-bar div {
+  height: 100%;
+  width: 100%;
+}
+
+.cyan {
+  border-color: rgba(0,246,255,0.25);
+  box-shadow: 0 0 18px rgba(0,246,255,0.20);
+}
+.pink {
+  border-color: rgba(255,0,255,0.22);
+  box-shadow: 0 0 18px rgba(255,0,255,0.16);
+}
+
+.cyan .health-bar div { background: var(--cyan); }
+.pink .health-bar div { background: var(--pink); }
+
+.center-panel {
+  text-align: center;
+}
+
+.center-panel #round-label,
+.center-panel #turn-label {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(10,10,20,0.55);
+  border: 1px solid rgba(255,255,255,0.10);
+  margin: 2px 0;
+  letter-spacing: 1px;
+}
+
+/* =========================================================
+   BUTTON RESET (IMPORTANT)
+   - prevents "FIRE" button styling from affecting weapon cards + menu cards
+========================================================= */
+button {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+button:focus-visible {
+  outline: 2px solid rgba(255,255,255,0.55);
+  outline-offset: 2px;
+}
+
+/* =========================================================
+   BOTTOM HUD
+========================================================= */
+#bottom-hud-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+  pointer-events: auto; /* make sure HUD is clickable */
+}
+
+#bottom-hud {
+  display: flex;
+  gap: 20px;
+}
+
+.panel {
+  position: relative;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  box-shadow: 0 0 24px rgba(0,0,0,0.45);
+  backdrop-filter: blur(6px);
+  padding: 15px;
+  border-radius: 14px;
+  width: 260px;
+}
+
+/* Corner brackets */
+.panel::before,
+.panel::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-style: solid;
+  border-color: rgba(0,246,255,0.35);
+}
+
+.panel::before {
+  top: -1px;
+  left: -1px;
+  border-width: 2px 0 0 2px;
+  border-top-left-radius: 12px;
+}
+
+.panel::after {
+  bottom: -1px;
+  right: -1px;
+  border-width: 0 2px 2px 0;
+  border-bottom-right-radius: 12px;
+}
+
+.panel h3 {
+  letter-spacing: 3px;
+  font-size: 11px;
+  opacity: 0.7;
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+}
+
+/* =========================================================
+   SLIDERS (ANGLE / POWER)
+========================================================= */
+label {
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+input[type=range] {
+  --val: 50%;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 6px;
+  outline: none;
+  margin: 8px 0 14px;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(0,246,255,0.9) var(--val),
+      rgba(255,255,255,0.15) var(--val)
+    );
+}
+
+/* Thumb */
+input[type=range]::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid white;
+}
+
+#angle-slider::-webkit-slider-thumb {
+  background: linear-gradient(45deg, var(--cyan), #00a2ff);
+  box-shadow: 0 0 12px rgba(0,246,255,0.9);
+}
+
+#power-slider {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(255,0,255,0.9) var(--val),
+      rgba(255,255,255,0.15) var(--val)
+    );
+}
+#power-slider::-webkit-slider-thumb {
+  background: linear-gradient(45deg, var(--pink), #ff66d4);
+  box-shadow: 0 0 12px rgba(255,0,255,0.9);
+}
+
+/* Firefox */
+input[type=range]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid white;
+}
+
+/* =========================================================
+   FIRE BUTTON (SCOPED)
+========================================================= */
+#fire-btn {
+  margin-top: 10px;
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, var(--cyan), var(--pink));
+  color: black;
+  box-shadow: 0 0 18px rgba(0,246,255,0.25),
+              0 0 18px rgba(255,0,255,0.18);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+#fire-btn.can-fire {
+  animation: pulse 1.6s infinite ease-in-out;
+}
+
+#fire-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+#fire-btn:disabled {
+  opacity: 0.35;
+  animation: none;
+}
+
+@keyframes pulse {
+  0%   { box-shadow: 0 0 16px rgba(0,246,255,0.3); }
+  50%  { box-shadow: 0 0 32px rgba(255,0,255,0.55); }
+  100% { box-shadow: 0 0 16px rgba(0,246,255,0.3); }
+}
+
+/* =========================================================
+   ARSENAL
+========================================================= */
+.arsenal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.weapon {
+  padding: 8px;
+  display: grid;
+  grid-template-areas:
+    "icon label"
+    "icon stats";
+  grid-template-columns: 40px 1fr;
+  gap: 4px 10px;
+  background: rgba(10,10,20,0.55);
+  border: 1px solid var(--soft-border);
+  color: white;
+  border-radius: 10px;
+  text-align: left;
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.weapon:hover:not(:disabled) {
+  background: rgba(40,40,60,0.75);
+  border-color: rgba(255,255,255,0.25);
+  transform: translateY(-1px);
+}
+
+.weapon:disabled {
+  opacity: 0.35;
+}
+
+.weapon-icon {
+  grid-area: icon;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+}
+
+.weapon-label {
+  grid-area: label;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.weapon-stats {
+  grid-area: stats;
+  font-size: 10px;
+  opacity: 0.7;
+  display: flex;
+  gap: 8px;
+}
+
+.weapon.active {
+  outline: 2px solid var(--cyan);
+  box-shadow: 0 0 14px rgba(0,246,255,0.45);
+}
+
+/* =========================================================
+   MENU OVERLAY
+========================================================= */
+.menu-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255,0,255,0.12), transparent 55%),
+    radial-gradient(circle at 0% 100%, rgba(0,246,255,0.12), transparent 55%),
+    rgba(5,0,18,0.85);
+  z-index: 50;
+}
+
+.menu-inner {
+  width: min(720px, 92vw);
+  text-align: center;
+}
+
+.menu-title {
+  font-size: 64px;
+  font-weight: 800;
+  background: linear-gradient(90deg, var(--pink), var(--cyan));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.menu-sub {
+  font-size: 18px;
+  letter-spacing: 4px;
+  opacity: 0.8;
+  margin-top: -10px;
+}
+
+.menu-cards {
+  margin-top: 50px;
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+}
+
+/* menu-card is also a button, so it needs its own styling */
+.menu-card {
+  width: 240px;
+  padding: 20px;
+  border-radius: 14px;
+  background: rgba(10,10,20,0.60);
+  border: 1px solid rgba(255,255,255,0.16);
+  color: white;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.menu-card:hover {
+  transform: translateY(-2px);
+  background: rgba(20,20,35,0.70);
+  border-color: rgba(255,255,255,0.28);
+}
+
+.menu-card-big {
+  font-size: 24px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.menu-card-small {
+  font-size: 13px;
+  letter-spacing: 1px;
+  opacity: 0.7;
+  margin-top: 4px;
+}
+
+/* (Optional) If you want the menu cards to glow slightly by theme */
+.menu-card.cyan { box-shadow: 0 0 18px rgba(0,246,255,0.12); }
+.menu-card.pink { box-shadow: 0 0 18px rgba(255,0,255,0.10); }
